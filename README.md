@@ -1,9 +1,10 @@
 # Indoor Air Quality Confort Monitor
 
 This is a project initially made for EE174 at SJSU made by:
+
 Ala Omidfar, Ashton York, Zaina Nisar, Yen-Lin Chen, Zhibin Lin
 
-This project uses an ESP32-S3 to monitor indoor environmental conditions and estimate room comfort
+This project uses an ESP32-S3 in addition to peripheral sensors to monitor indoor environmental conditions
 
 ## Planned Features
 
@@ -16,17 +17,18 @@ This project uses an ESP32-S3 to monitor indoor environmental conditions and est
 ## Hardware Components
 
 - ESP32-S3-N16R8
+- Bosch BMV080 Particulate Matter Sensor
+- DS18B20 Temperature Probe 
 
 ## Software
 
-- Written using ESP-IDF Rust
+- Written in C/C++
 
 Required Software Install:
 - Git
 - Visual Studio Code
 - C/C++
-- PlatformIO
-
+- PlatformIO IDE
 
 ## Hardware Setup
 
