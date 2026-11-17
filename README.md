@@ -9,7 +9,7 @@ This project uses an ESP32-S3 in addition to peripheral sensors to monitor indoo
 ## Planned Features
 
 - Air Quality Measurement via BMV080 (I2C)
-- Temperature Measurement via DS18B20 Probe (one wire)
+- Temperature Measurement via BMV080 (I2C)
 - Readings Displayed on OLED screen (I2C)
 - LED for quick checking of environmental conditions
 - Dynamic Fan with speed dependent on environmental conditions (PWM transistor driven)
@@ -22,17 +22,10 @@ This project uses an ESP32-S3 in addition to peripheral sensors to monitor indoo
 
 ## Software
 
-- Written in C/C++
-
-Required Software Install:
-- Git
-- Visual Studio Code
-- C/C++
-- PlatformIO IDE
+- Written in C/C++ Using PlatformIO IDE for Project Management
 
 ## Hardware Setup
 
 - plug in ESP32
 - Check Device Manager under Ports for a COM port to verify connection
-- 
-
+- Build and Monitor using PlatformIO IDE

@@ -1,1 +1,2 @@
-//Functions for Air Quality Sensor will be added here.
+//Function declarations for Air Quality Sensor will be added here.
+#pragma once
