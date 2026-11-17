@@ -10,10 +10,11 @@
 #define FAN_PWM_PIN 2
 
 #define LCD__ADDR 0x78
+#define BME690_ADDR 0x76
 
-#define RED = [255, 0, 0]
-#define YELLOW = [255, 255, 0]
-#define GREEN = [0, 255, 0]
+#define RED {255, 0, 0}
+#define YELLOW {255, 255, 0}
+#define GREEN {0, 255, 0}
 
 //Function Declarations  
 

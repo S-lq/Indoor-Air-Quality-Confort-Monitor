@@ -10,6 +10,7 @@
             "includePath": [
                 "C:/Indoor Air Quality Confort Monitor/firmware/include",
                 "C:/Indoor Air Quality Confort Monitor/firmware/src",
+                "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/cores/esp32",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/qio_qspi/include",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/include/newlib/platform_include",
@@ -402,6 +403,9 @@
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/include/arduino_tinyusb/include",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/include/fb_gfx/include",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/variants/esp32s3",
+                "C:/Indoor Air Quality Confort Monitor/lib/BoschBMV080/include",
+                "C:/Indoor Air Quality Confort Monitor/lib/BoschBMV080",
+                "C:/Indoor Air Quality Confort Monitor/lib/BoschBSEC",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/ArduinoOTA/src",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/AsyncUDP/src",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/BLE/src",
@@ -444,7 +448,6 @@
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/WiFiProv/src",
-                "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
                 "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/Zigbee/src",
                 ""
             ],
@@ -453,6 +456,7 @@
                 "path": [
                     "C:/Indoor Air Quality Confort Monitor/firmware/include",
                     "C:/Indoor Air Quality Confort Monitor/firmware/src",
+                    "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/cores/esp32",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/qio_qspi/include",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/include/newlib/platform_include",
@@ -845,6 +849,9 @@
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/include/arduino_tinyusb/include",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32-esp32s3-libs/include/fb_gfx/include",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/variants/esp32s3",
+                    "C:/Indoor Air Quality Confort Monitor/lib/BoschBMV080/include",
+                    "C:/Indoor Air Quality Confort Monitor/lib/BoschBMV080",
+                    "C:/Indoor Air Quality Confort Monitor/lib/BoschBSEC",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/ArduinoOTA/src",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/AsyncUDP/src",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/BLE/src",
@@ -887,7 +894,6 @@
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/WebServer/src",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/WiFiProv/src",
-                    "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/Wire/src",
                     "C:/Users/Conno/.platformio/packages/framework-arduinoespressif32/libraries/Zigbee/src",
                     ""
                 ]
