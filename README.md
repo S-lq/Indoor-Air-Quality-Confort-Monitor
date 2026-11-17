@@ -18,7 +18,7 @@ This project uses an ESP32-S3 in addition to peripheral sensors to monitor indoo
 
 - ESP32-S3-N16R8
 - Bosch BMV080 Particulate Matter Sensor
-- DS18B20 Temperature Probe 
+- SSD1306 128×64 I²C OLED 
 
 ## Software
 
