@@ -10,6 +10,10 @@ public:
 private:
     bool status = false; //Indicates whether the BME690 sensor is initialized and ready for use.
     bool hasData = false; //Indicates whether update has passed
-    
+
     SensorData latestData{};
 };
+
+bool initializeBME690I2C();
+
+bool testBME690Connection();

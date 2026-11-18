@@ -33,5 +33,3 @@ void LED_init();
 void LED_setColor(uint8_t R, uint8_t G, uint8_t B); //RGB values are 0-255 each. Sets Color of onboard RGB LED. 
 
 void setFanSpeed(uint8_t speed); //Speed value is 0-255. Sets PWM driven fan speed. 0 = 0% speed, 255 = 100% speed.
-
-bool initializeBME690I2C();

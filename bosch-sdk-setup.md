@@ -99,12 +99,24 @@ Copy these headers:
 ```text
 \BoschSDKs\bsec_v3-3-0-1\release_bin\IAQ\inc\bsec_datatypes.h
 \BoschSDKs\bsec_v3-3-0-1\release_bin\IAQ\inc\bsec_interface.h
+\BoschSDKs\bsec_v3-3-0-1\examples\BSEC_Integration_Examples\src\bme69x\bme69x.h
+\BoschSDKs\bsec_v3-3-0-1\examples\BSEC_Integration_Examples\src\bme69x\bme69x_defs.h
 ```
 
 to:
 
 ```text
 lib\BoschBSEC\include\
+```
+Copy this file:
+```text
+\BoschSDKs\bsec_v3-3-0-1\examples\BSEC_Integration_Examples\src\bme69x\bme69x.c
+```
+
+to:
+
+```text
+lib\BoschBSEC\src\
 ```
 
 For the ESP32-S3, copy:

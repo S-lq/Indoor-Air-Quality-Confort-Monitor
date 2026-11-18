@@ -36,7 +36,6 @@ void LED_init(){  //LED initialization; iwithin arduino AnalogWrite hides all of
     redChannel.speed_mode = LED_MODE;
     redChannel.channel = LED_RED_CHANNEL;
     redChannel.timer_sel = LED_TIMER;
-    redChannel.intr_type = LEDC_INTR_DISABLE;
     redChannel.gpio_num = ONBOARD_LED_R_PIN;
     redChannel.duty = 0;
     redChannel.hpoint = 0;
@@ -47,7 +46,6 @@ void LED_init(){  //LED initialization; iwithin arduino AnalogWrite hides all of
     greenChannel.speed_mode = LED_MODE;
     greenChannel.channel = LED_GREEN_CHANNEL;
     greenChannel.timer_sel = LED_TIMER;
-    greenChannel.intr_type = LEDC_INTR_DISABLE;
     greenChannel.gpio_num = ONBOARD_LED_G_PIN;
     greenChannel.duty = 0;
     greenChannel.hpoint = 0;
@@ -58,7 +56,6 @@ void LED_init(){  //LED initialization; iwithin arduino AnalogWrite hides all of
     blueChannel.speed_mode = LED_MODE;
     blueChannel.channel = LED_BLUE_CHANNEL;
     blueChannel.timer_sel = LED_TIMER;
-    blueChannel.intr_type = LEDC_INTR_DISABLE;
     blueChannel.gpio_num = ONBOARD_LED_B_PIN;
     blueChannel.duty = 0;
     blueChannel.hpoint = 0;
@@ -94,42 +91,4 @@ void LED_setColor(uint8_t R, uint8_t G, uint8_t B) {
     setLEDChannel(LED_BLUE_CHANNEL, B);
 }
 
-/*********************************************************************************************
- * BME690I2C SETUP
- ********************************************************************************************/
-
-
-bool initializeBME690I2C() {
-    i2c_master_bus_config_t busConfig = {};
-
-    busConfig.clk_source = I2C_CLK_SRC_DEFAULT;
-    busConfig.i2c_port = I2C_NUM_0;
-    busConfig.scl_io_num = BME690_SCL_PIN;
-    busConfig.sda_io_num = BME690_SDA_PIN;
-    busConfig.glitch_ignore_cnt = 7;
-    busConfig.flags.enable_internal_pullup = true;
-
-    esp_err_t result = i2c_new_master_bus(
-        &busConfig,
-        &bmeBusHandle
-    );
-
-    if (result != ESP_OK) {
-        return false;
-    }
-
-    i2c_device_config_t deviceConfig = {};
-
-    deviceConfig.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-    deviceConfig.device_address = BME690_ADDR;
-    deviceConfig.scl_speed_hz = 100000;
-
-    result = i2c_master_bus_add_device(
-        bmeBusHandle,
-        &deviceConfig,
-        &bmeDeviceHandle
-    );
-
-    return result == ESP_OK;
-}
 

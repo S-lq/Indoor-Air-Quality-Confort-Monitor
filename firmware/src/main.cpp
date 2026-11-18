@@ -20,7 +20,7 @@ BME690 bme690;
 BMV080 bmv080;
 
 extern "C" void app_main() {
-    printf("Indoor Air Quality Monitor started!");
+    printf("Indoor Air Quality Monitor started!\n\n");
 
     // Initialize I2C communication
     //Wire.begin(SDA_PIN, SCL_PIN);
@@ -39,22 +39,22 @@ extern "C" void app_main() {
 
         // Update and Read data from sensors
         bme690.update();
-        bmv080.update();
+        //bmv080.update();
 
         //Debug
 
         if (bme690.update() && bme690.getData(readings)) {
             printf("BME690 data updated");
-            printf("\nTemperature: ", readings.temperature);
-            printf("\nHumidity: ", readings.humidity);
-            printf("\nPressure: ", readings.pressure);
-            printf("\nVOC: ", readings.voc);
+            printf("\nTemperature:  %.2f", readings.temperature);
+            printf("\nHumidity:     %.2f%%", readings.humidity);
+            printf("\nPressure:     %.2f", readings.pressure);
+            printf("\nVOC:          %.2f\n", readings.voc);
 
         
         }
 
-        if (bmv080.update() && bmv080.getData(readings)) {
-            printf("BME690 data updated");}
+       // if (bmv080.update() && bmv080.getData(readings)) {
+       //     printf("BME690 data updated");}
         
         // Relay Sensor Data to External Display
 
