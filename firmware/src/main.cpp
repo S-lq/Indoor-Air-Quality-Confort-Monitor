@@ -1,38 +1,70 @@
-#include <Arduino.h>
-#include <Wire.h>
+//Include Headers + ext Libraries
 #include "BME690Sensor.h"
 #include "BMV080Sensor.h"
 #include "ExternalDisplay.h"
-#include "misc.h"
+#include "misc.h" //Contains Pin Defns so they dont have to be declared here since they are unchangable by software
 #include "SensorData.h"
 
-SensorData readings;
+#include <stdio.h>
+#include <stdint.h>
 
-void setup() {
-    Serial.begin(115200);
-    Serial.println("Indoor Air Quality Monitor started!");
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/i2c_master.h"
+#include "driver/gpio.h"
+#include "esp_timer.h"
+
+//Local Class/Var declarations
+SensorData readings;
+BME690 bme690;
+BMV080 bmv080;
+
+extern "C" void app_main() {
+    printf("Indoor Air Quality Monitor started!");
 
     // Initialize I2C communication
-    Wire.begin(SDA_PIN, SCL_PIN);
+    //Wire.begin(SDA_PIN, SCL_PIN);
 
     // Initialize Sensors
+    //bme690.begin();
+    //bmv080.begin();
+
+    if (!bme690.begin()) {  printf("BME690 initialization failed");}
+    else{                   printf("BME690 initialized");}
 
 
 
-}
+    while (true) {
+        printf("ESP32 is running.");
 
-void loop() {
-    Serial.println("ESP32 is running.");
+        // Update and Read data from sensors
+        bme690.update();
+        bmv080.update();
 
-    // Update and Read data from sensors
-    bme690.update();
-    bmv080.update();
+        //Debug
 
-    // Relay Sensor Data to External Display
+        if (bme690.update() && bme690.getData(readings)) {
+            printf("BME690 data updated");
+            printf("\nTemperature: ", readings.temperature);
+            printf("\nHumidity: ", readings.humidity);
+            printf("\nPressure: ", readings.pressure);
+            printf("\nVOC: ", readings.voc);
 
-    // Update Fan Speed/LED depending on Temperature/Humidity
+        
+        }
 
-    // Update External Display
+        if (bmv080.update() && bmv080.getData(readings)) {
+            printf("BME690 data updated");}
+        
+        // Relay Sensor Data to External Display
 
-    // Update onboard LED to reflect Air Quality Status
+        // Update Fan Speed/LED depending on Temperature/Humidity
+
+        // Update External Display
+
+        // Update onboard LED to reflect Air Quality Status
+
+
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
 }

@@ -85,8 +85,12 @@ to:
 ```text
 lib\BoschBMV080\lib\
 ```
+# IMPORTANT RENAME THESE FILES TO THE FOLLOWING:
+```
+libbmv080.a
+libpostProcessor.a
+```
 
-Do not copy the `.Size` files if they appear.
 
 ## BSEC files
 
@@ -135,4 +139,4 @@ to:
 lib\BoschBSEC\config\
 ```
 
-The `33v` indicates the supply-voltage profile, `3s` is the sampling interval, and `4d` is the BSEC history period.
+FYI: The `33v` indicates the supply-voltage profile, `3s` is the sampling interval, and `4d` is the BSEC history period.
