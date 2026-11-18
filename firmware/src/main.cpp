@@ -33,38 +33,33 @@ extern "C" void app_main() {
     else{                   printf("BME690 initialized");}
 
 
-
     while (true) {
-        printf("ESP32 is running.");
 
-        // Update and Read data from sensors
-        bme690.update();
-        //bmv080.update();
-
-        //Debug
-
+        //debug
+        printf("ESP32 is running.\n");
         if (bme690.update() && bme690.getData(readings)) {
-            printf("BME690 data updated");
-            printf("\nTemperature:  %.2f", readings.temperature);
-            printf("\nHumidity:     %.2f%%", readings.humidity);
-            printf("\nPressure:     %.2f", readings.pressure);
-            printf("\nVOC:          %.2f\n", readings.voc);
-
-        
+            printf("\n**BME690 data updated**\n\n");
+            printf("Temperature:  %.2f C\n", readings.temperature);
+            printf("Humidity:     %.2f%%\n", readings.humidity);
+            printf("Pressure:     %.2f mmHg\n", readings.pressure/133.3224);
+            //printf("\nVOC:        %.2f\n", readings.voc); Not Coded (yet)
         }
 
-       // if (bmv080.update() && bmv080.getData(readings)) {
-       //     printf("BME690 data updated");}
-        
-        // Relay Sensor Data to External Display
+        //if (bmv080.update() && bmv080.getData(readings)) {
+        //     printf("\nBMV080 data updated\n");}
+        //     printf("PM1:         %.2f ug/m^3\n", readings.pm1);
+        //     printf("PM2.5:       %.2f ug/m^3\n", readings.pm2_5);
+        //     printf("PM10:        %.2f ug/m^3\n", readings.pm10);
 
-        // Update Fan Speed/LED depending on Temperature/Humidity
+        // Update onboard LED to reflect Air Quality Status
+        // Update [Fan] Speed
 
-        // Update External Display
 
         // Update onboard LED to reflect Air Quality Status
 
 
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        // Relay Sensor Data to [External Display]
+
+        vTaskDelay(pdMS_TO_TICKS(10000));
     }
 }
