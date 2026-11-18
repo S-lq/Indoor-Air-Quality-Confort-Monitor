@@ -31,5 +31,12 @@
 *.out
 *.app
 
+# VS Code
+.vscode/
+
+# PlatformIO build files
+.pio/
+
+#Copyrighted Build Files(Bosch)
 lib/BoschBMV080/
 lib/BoschBSEC/
