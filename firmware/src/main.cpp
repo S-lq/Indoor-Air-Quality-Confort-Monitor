@@ -1,35 +1,38 @@
 #include <Arduino.h>
 #include <Wire.h>
-#include "BMV080.h"
-#include "TemperatureSensor.h"
+#include "BME690Sensor.h"
+#include "BMV080Sensor.h"
 #include "ExternalDisplay.h"
 #include "misc.h"
+#include "SensorData.h"
+
+SensorData readings;
 
 void setup() {
     Serial.begin(115200);
-    delay(1000);
-
     Serial.println("Indoor Air Quality Monitor started!");
+
+    // Initialize I2C communication
+    Wire.begin(SDA_PIN, SCL_PIN);
+
+    // Initialize Sensors
+
 
 
 }
 
 void loop() {
     Serial.println("ESP32 is running.");
-for (int i = 0; i < 100; i++) {
-        LED_setColor(i, 0, 0); // Red
-        delay(5);
-    }
-for (int i = 0; i < 100; i++) {
-        LED_setColor(0, i, 0); // Green
-        delay(5);
-    }
-for (int i = 0; i < 100; i++) {
-        LED_setColor(0, 0, i); // Blue
-        delay(5);
-    }
-    LED_setColor(0, 0, 0); // Turn off the LED
-    delay(2000);
 
+    // Update and Read data from sensors
+    bme690.update();
+    bmv080.update();
+
+    // Relay Sensor Data to External Display
+
+    // Update Fan Speed/LED depending on Temperature/Humidity
+
+    // Update External Display
+
+    // Update onboard LED to reflect Air Quality Status
 }
-
