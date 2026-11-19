@@ -2,17 +2,31 @@
 #pragma once
 #include "SensorData.h"
 
-bool BMV080_init();
+extern "C" {
+#include "bmv080.h"
+}
 
-bool BMV080_read(SensorData &data); //Reads data from the BMV080 sensor and stores it in the provided SensorData struct. Returns true if successful, false otherwise.
-
-class BMV080{
+class BMV080 {
 public:
-    bool begin(); //Initializes the BMV080 sensor. Returns true if successful.
-    bool read(SensorData &data); //Reads data from the BMV080 sensor and stores it in the provided SensorData struct. Returns true if successful.
-    bool getData(SensorData &data); //Retrieves the latest data from the BMV080 sensor and stores it in the provided SensorData struct. Returns true if successful.
-    bool update(); //Updates the BMV080 sensor readings and stores them in the global SensorData struct. Returns true if successful.
+    bool begin();
+    bool update();
+    bool getData(SensorData& outputData) const;
+
 private:
-    //TwoWire* wireBus = nullptr;
-    bool status = false; //Indicates whether the BMV080 sensor is initialized and ready for use.
+    static void dataReadyCallback(
+        bmv080_output_t output,
+        void* callbackParameters
+    );
+
+    static uint32_t getTickMilliseconds();
+
+    void storeOutput(const bmv080_output_t& output);
+
+    bool status = false;
+    bool hasData = false;
+
+    SensorData latestData{};
+
+    bmv080_handle_t sensorHandle = nullptr;
+    void* spiDevice = nullptr;
 };

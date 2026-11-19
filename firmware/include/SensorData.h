@@ -11,7 +11,7 @@ struct SensorData {
 
     //BMV080 Sensor Data
     float pm1 = 0.0f;          //Particulate Matter 1.0 in ug/m^3
-    float pm25 = 0.0f;         //Particulate Matter 2.5 in ug/m^3
+    float pm2_5 = 0.0f;         //Particulate Matter 2.5 in ug/m^3
     float pm10 = 0.0f;         //Particulate Matter 10 in ug/m^3
 };
 
