@@ -4,6 +4,7 @@
 #include "ExternalDisplay.h"
 #include "misc.h" //Contains Pin Defns so they dont have to be declared here since they are unchangable by software
 #include "SensorData.h"
+#include "AirQuality.h"
 
 #include <stdio.h>
 #include <stdint.h>
@@ -22,6 +23,7 @@ BMV080 bmv080;
 static void sensorTask(void* parameter){
     SensorData bmeReadings{};
     SensorData bmvReadings{};
+    AirQuality airQuality = AirQuality::Good;
 
     printf("Indoor Air Quality Monitor started!\n\n");
 
@@ -47,6 +49,9 @@ static void sensorTask(void* parameter){
              printf("PM1:         %.2f ug/m^3\n", bmvReadings.pm1);
              printf("PM2.5:       %.2f ug/m^3\n", bmvReadings.pm2_5);
              printf("PM10:        %.2f ug/m^3\n", bmvReadings.pm10);
+
+             airQuality = classifyPM25(bmvReadings.pm2_5, airQuality);
+             printf("Air quality: %s (fan %d%%)\n", airQualityName(airQuality), fanDutyPercent(airQuality));
         }
         // Update onboard LED to reflect Air Quality Status
         // Update [Fan] Speed
