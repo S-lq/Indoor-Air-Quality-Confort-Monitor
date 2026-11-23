@@ -6,6 +6,8 @@
 //Pin Definitions
 #define BME690_SDA_PIN GPIO_NUM_14
 #define BME690_SCL_PIN GPIO_NUM_21
+#define GENERAL_SDA_PIN GPIO_NUM_8
+#define GENERAL_SCL_PIN GPIO_NUM_9
 
 #define ONBOARD_LED_R_PIN GPIO_NUM_47
 #define ONBOARD_LED_G_PIN GPIO_NUM_48
@@ -14,7 +16,7 @@
 #define FAN_PWM_PIN GPIO_NUM_2
 
 //Address Definitions
-#define LCD__ADDR 0x78
+#define LCD__ADDR 0x3C
 #define BME690_ADDR 0x76
 
 //Color Code Definitions
@@ -34,5 +36,7 @@ extern i2c_master_dev_handle_t bmeDeviceHandle;
 void LED_init();
 
 void LED_setColor(uint8_t R, uint8_t G, uint8_t B); //RGB values are 0-255 each. Sets Color of onboard RGB LED. 
+
+bool initializeFanPWM();
 
 void setFanSpeed(uint8_t speed); //Speed value is 0-255. Sets PWM driven fan speed. 0 = 0% speed, 255 = 100% speed.

@@ -23,7 +23,8 @@ static void sensorTask(void* parameter){
     //initializations
     LED_init();
     //fanInit();
-
+    //displayInit();
+    
     SensorData bmeReadings{};
     SensorData bmvReadings{};
 
@@ -35,7 +36,25 @@ static void sensorTask(void* parameter){
     if (!bmv080.begin()) {printf("BMV080 initialization failed\n");}
     else {printf("BMV080 initialized\n");}
 
+
+    printf("About to initialize OLED...\n");
+
+
+    if (!displayInit()) {
+        printf("OLED initialization failed\n");
+    } else {
+        printf("OLED initialized\n");
+        displayTest();
+    }
+    
+    printf("Finished OLED initialization...\n");
     while(true){
+
+        //bme690.update();
+        //bme690.getData(bmeReadings);
+        //bmv080.update();
+        //bmv080.getData(bmvReadings);
+
         //debug
         printf("ESP32 is running.\n");
         if (bme690.update() && bme690.getData(bmeReadings)) {
@@ -74,16 +93,28 @@ static void sensorTask(void* parameter){
 
         // Update [Fan] Speed
 
-        if (bmeReadings.temperature > 32){setFanSpeed(100);}               //High
-        else if (bmeReadings.temperature > 28){setFanSpeed(50);}          //Medium
-        else if (bmeReadings.temperature > 23){setFanSpeed(20);}          //Low
-        else {setFanSpeed(0);}                                             //off
+        if (bmeReadings.temperature > 32){
+            setFanSpeed(100); 
+            printf("Fan Speed: High\n");
+        }
+        else if (bmeReadings.temperature > 28){
+            setFanSpeed(50); 
+            printf("Fan Speed: Medium\n");
+        }
+        else if (bmeReadings.temperature > 23){
+            setFanSpeed(20);
+            printf("Fan Speed: Low\n");
+        }
+        else {
+            setFanSpeed(0); 
+            printf("Fan Speed: off\n");
+        }
 
 
         // Relay Sensor Data to [External Display]
         // Update_Display_Readings(I2C_ADDR);
 
-        vTaskDelay(pdMS_TO_TICKS(1000)); //1 sec delay
+        vTaskDelay(pdMS_TO_TICKS(500)); //0.5 sec delay
     }
 }
 

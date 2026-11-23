@@ -93,9 +93,75 @@ void LED_setColor(uint8_t R, uint8_t G, uint8_t B) {
 
 
 /*********************************************************************************************
- Fan Speed
+ * Fan Speed
  ********************************************************************************************/
-void setFanSpeed(uint8_t speed){
 
+#define FAN_MODE LEDC_LOW_SPEED_MODE
+#define FAN_TIMER LEDC_TIMER_1
+#define FAN_CHANNEL LEDC_CHANNEL_3
+#define FAN_FREQUENCY 25000
+#define FAN_RESOLUTION LEDC_TIMER_10_BIT
+
+static constexpr uint32_t MAX_FAN_DUTY =
+    (1U << FAN_RESOLUTION) - 1;
+
+static bool fanInitialized = false;
+
+bool initializeFanPWM()
+{
+    ledc_timer_config_t timerConfig = {};
+
+    timerConfig.speed_mode = FAN_MODE;
+    timerConfig.timer_num = FAN_TIMER;
+    timerConfig.duty_resolution = FAN_RESOLUTION;
+    timerConfig.freq_hz = FAN_FREQUENCY;
+    timerConfig.clk_cfg = LEDC_AUTO_CLK;
+
+    if (ledc_timer_config(&timerConfig) != ESP_OK) {
+        return false;
+    }
+
+    ledc_channel_config_t channelConfig = {};
+
+    channelConfig.speed_mode = FAN_MODE;
+    channelConfig.channel = FAN_CHANNEL;
+    channelConfig.timer_sel = FAN_TIMER;
+    channelConfig.gpio_num = FAN_PWM_PIN;
+    channelConfig.duty = 0;
+    channelConfig.hpoint = 0;
+
+    if (ledc_channel_config(&channelConfig) != ESP_OK) {
+        return false;
+    }
+
+    return true;
 }
 
+void setFanSpeed(uint8_t percent)
+{
+    if (!fanInitialized) {
+        fanInitialized = initializeFanPWM();
+
+        if (!fanInitialized) {
+            return;
+        }
+    }
+
+    if (percent > 100) {
+        percent = 100;
+    }
+
+    uint32_t duty =
+        (static_cast<uint32_t>(percent) * MAX_FAN_DUTY) / 100;
+
+    ledc_set_duty(
+        FAN_MODE,
+        FAN_CHANNEL,
+        duty
+    );
+
+    ledc_update_duty(
+        FAN_MODE,
+        FAN_CHANNEL
+    );
+}

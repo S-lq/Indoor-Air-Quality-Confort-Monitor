@@ -1,4 +1,8 @@
 //Function declarations for External Display will be added here.
 #pragma once 
 
-void Display();
+bool displayInit();
+
+void displayClear();
+
+void displayTest();
