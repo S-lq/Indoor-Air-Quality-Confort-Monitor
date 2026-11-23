@@ -291,6 +291,7 @@ void BMV080::storeOutput(
     latestData.pm10 = output.pm10_mass_concentration;
 
     hasData = true;
+
 }
 
 // -----------------------------------------------------------------------------

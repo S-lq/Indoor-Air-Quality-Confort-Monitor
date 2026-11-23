@@ -20,6 +20,10 @@ BME690 bme690;
 BMV080 bmv080;
 
 static void sensorTask(void* parameter){
+    //initializations
+    LED_init();
+    //fanInit();
+
     SensorData bmeReadings{};
     SensorData bmvReadings{};
 
@@ -49,15 +53,37 @@ static void sensorTask(void* parameter){
              printf("PM10:        %.2f ug/m^3\n", bmvReadings.pm10);
         }
         // Update onboard LED to reflect Air Quality Status
+        if (bmvReadings.pm2_5 > 250.4) { 
+            static bool switch_state = false;
+            switch(switch_state){
+                case false: 
+                    LED_setColor(PURPLE_CODE);
+                    switch_state = !switch_state;
+                    break;
+                default:
+                    LED_setColor(0, 0 , 0);
+                    switch_state = !switch_state;
+                    break;
+            }
+            }
+        else if(bmvReadings.pm2_5 > 150.4) {LED_setColor(PURPLE_CODE);}
+        else if(bmvReadings.pm2_5 > 55.4) {LED_setColor(RED_CODE);}
+        else if (bmvReadings.pm2_5 > 35.4) {LED_setColor(ORANGE_CODE);}
+        else if (bmvReadings.pm2_5 > 12) {LED_setColor(YELLOW_CODE);}
+        else {LED_setColor(GREEN_CODE);}
+
         // Update [Fan] Speed
 
-
-        // Update onboard LED to reflect Air Quality Status
+        if (bmeReadings.temperature > 32){setFanSpeed(100);}               //High
+        else if (bmeReadings.temperature > 28){setFanSpeed(50);}          //Medium
+        else if (bmeReadings.temperature > 23){setFanSpeed(20);}          //Low
+        else {setFanSpeed(0);}                                             //off
 
 
         // Relay Sensor Data to [External Display]
+        // Update_Display_Readings(I2C_ADDR);
 
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelay(pdMS_TO_TICKS(1000)); //1 sec delay
     }
 }
 

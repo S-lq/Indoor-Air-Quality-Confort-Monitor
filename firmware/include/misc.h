@@ -21,6 +21,9 @@
 #define RED_CODE 255, 0, 0
 #define YELLOW_CODE 255, 255, 0
 #define GREEN_CODE 0, 255, 0
+#define ORANGE_CODE 255, 165, 0
+#define PURPLE_CODE 255, 0, 255
+#define DEEP_PURPLE_CODE 255, 0, 255
 
 //extern for i2c
 extern i2c_master_bus_handle_t bmeBusHandle;
