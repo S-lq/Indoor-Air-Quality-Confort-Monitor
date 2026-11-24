@@ -26,7 +26,7 @@ Other External Components:
 - External 5V Fan
 - 5V External Power Supply
 - 1x Diode
-- 1x N-Channel Transistor
+- 1x S8050 NPN BJT
 - 1x 1k Resistor
 
 ## Software
