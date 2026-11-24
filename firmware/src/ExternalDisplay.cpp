@@ -11,6 +11,7 @@
  */
 
 #include "ExternalDisplay.h"
+#include "SensorData.h"
 
 #include "driver/i2c_master.h"
 #include "esp_err.h"
@@ -18,14 +19,15 @@
 #include <cstdio>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 namespace {
 
 constexpr gpio_num_t DISPLAY_SDA_PIN = GPIO_NUM_8;
 constexpr gpio_num_t DISPLAY_SCL_PIN = GPIO_NUM_9;
-
 constexpr i2c_port_num_t DISPLAY_I2C_PORT = I2C_NUM_1;
-constexpr uint8_t DISPLAY_ADDRESS = 0x3C;
+
+uint8_t displayAddress = 0x3C;
 
 i2c_master_bus_handle_t displayBus = nullptr;
 i2c_master_dev_handle_t displayDevice = nullptr;
@@ -109,27 +111,15 @@ bool displayInit()
         &displayBus
     );
 
-    if (result != ESP_OK) {
-        printf(
-            "OLED I2C bus creation failed: %s\n",
-            esp_err_to_name(result)
-        );
-        return false;
-    }
-
     result = i2c_master_probe(
         displayBus,
-        DISPLAY_ADDRESS,
+        0x3C,
         1000
     );
 
-    if (result != ESP_OK) {
-        printf(
-            "No OLED response at 0x%02X: %s\n",
-            DISPLAY_ADDRESS,
-            esp_err_to_name(result)
-        );
-
+    if (result == ESP_OK) {
+        displayAddress = 0x3C;
+    } else {
         result = i2c_master_probe(
             displayBus,
             0x3D,
@@ -137,18 +127,23 @@ bool displayInit()
         );
 
         if (result == ESP_OK) {
-            printf("OLED responded at 0x3D\n");
+            displayAddress = 0x3D;
         } else {
             printf("No OLED response at 0x3C or 0x3D\n");
             return false;
         }
     }
 
+    printf(
+        "OLED responded at address 0x%02X\n",
+        displayAddress
+    );
+
 
     i2c_device_config_t deviceConfig = {};
 
     deviceConfig.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-    deviceConfig.device_address = DISPLAY_ADDRESS;
+    deviceConfig.device_address = displayAddress;
     deviceConfig.scl_speed_hz = 400000;
 
     result = i2c_master_bus_add_device(
@@ -209,7 +204,7 @@ bool displayInit()
 
     printf(
         "OLED initialized at address 0x%02X on GPIO8/GPIO9\n",
-        DISPLAY_ADDRESS
+        displayAddress
     );
 
     return true;
@@ -252,4 +247,211 @@ void displayTest()
     }
 
     printf("OLED test pattern sent\n");
+}
+
+static const uint8_t FONT_DIGITS[10][5] = {
+    {0x3E, 0x51, 0x49, 0x45, 0x3E}, // 0
+    {0x00, 0x42, 0x7F, 0x40, 0x00}, // 1
+    {0x42, 0x61, 0x51, 0x49, 0x46}, // 2
+    {0x21, 0x41, 0x45, 0x4B, 0x31}, // 3
+    {0x18, 0x14, 0x12, 0x7F, 0x10}, // 4
+    {0x27, 0x45, 0x45, 0x45, 0x39}, // 5
+    {0x3C, 0x4A, 0x49, 0x49, 0x30}, // 6
+    {0x01, 0x71, 0x09, 0x05, 0x03}, // 7
+    {0x36, 0x49, 0x49, 0x49, 0x36}, // 8
+    {0x06, 0x49, 0x49, 0x29, 0x1E}  // 9
+};
+
+static const uint8_t FONT_SPACE[5] = {
+    0x00, 0x00, 0x00, 0x00, 0x00
+};
+
+static const uint8_t FONT_DOT[5] = {
+    0x00, 0x00, 0x60, 0x00, 0x00
+};
+
+static const uint8_t FONT_COLON[5] = {
+    0x00, 0x36, 0x36, 0x00, 0x00
+};
+
+static const uint8_t FONT_MINUS[5] = {
+    0x08, 0x08, 0x08, 0x08, 0x00
+};
+
+static const uint8_t FONT_PERCENT[5] = {
+    0x63, 0x13, 0x08, 0x64, 0x63
+};
+
+static const uint8_t FONT_T[5] = {
+    0x01, 0x01, 0x7F, 0x01, 0x01
+};
+
+static const uint8_t FONT_H[5] = {
+    0x7F, 0x08, 0x08, 0x08, 0x7F
+};
+
+static const uint8_t FONT_P[5] = {
+    0x7F, 0x09, 0x09, 0x09, 0x06
+};
+
+static const uint8_t FONT_M[5] = {
+    0x7F, 0x02, 0x0C, 0x02, 0x7F
+};
+
+static const uint8_t FONT_C[5] = {
+    0x3E, 0x41, 0x41, 0x41, 0x22
+};
+static const uint8_t FONT_M_LOWER[5] = {
+    0x7C, 0x04, 0x18, 0x04, 0x78
+};
+
+static const uint8_t FONT_G_LOWER[5] = {
+    0x18, 0xA4, 0xA4, 0xA4, 0x7C
+};
+static const uint8_t* getCharacter(char character)
+{
+    if (character >= '0' && character <= '9') {
+        return FONT_DIGITS[character - '0'];
+    }
+
+    if (character == ' ') {
+        return FONT_SPACE;
+    }
+
+    if (character == '.') {
+        return FONT_DOT;
+    }
+
+    if (character == ':') {
+        return FONT_COLON;
+    }
+
+    if (character == '-') {
+        return FONT_MINUS;
+    }
+
+    if (character == '%') {
+        return FONT_PERCENT;
+    }
+
+    if (character == 'T') {
+        return FONT_T;
+    }
+
+    if (character == 'H') {
+        return FONT_H;
+    }
+
+    if (character == 'P') {
+        return FONT_P;
+    }
+
+    if (character == 'M') {
+        return FONT_M;
+    }
+
+    if (character == 'C') {
+        return FONT_C;
+    }
+    if (character == 'm') {
+    return FONT_M_LOWER;
+    }
+    if (character == 'g') {
+        return FONT_G_LOWER;
+    }
+    return FONT_SPACE;
+}
+
+static void writeText(
+    uint8_t* displayBuffer,
+    uint8_t page,
+    uint8_t column,
+    const char* text
+)
+{
+    while (*text != '\0' && column < 123) {
+        const uint8_t* character =
+            getCharacter(*text);
+
+        for (uint8_t index = 0; index < 5; index++) {
+            displayBuffer[
+                page * 128 + column + index
+            ] = character[index];
+        }
+
+        column += 6;
+        text++;
+    }
+}
+
+void displayShowReadings(
+    const SensorData& bmeReadings,
+    const SensorData& bmvReadings
+)
+{
+    if (displayDevice == nullptr) {
+        return;
+    }
+
+    uint8_t displayBuffer[128 * 8] = {};
+    char line[24];
+
+    snprintf(
+        line,
+        sizeof(line),
+        "T:%.1fC",
+        bmeReadings.temperature
+    );
+    writeText(displayBuffer, 1, 0, line);
+
+    snprintf(
+        line,
+        sizeof(line),
+        "H:%.1f%%",
+        bmeReadings.humidity
+    );
+    writeText(displayBuffer, 2, 0, line);
+
+    snprintf(
+        line,
+        sizeof(line),
+        "P:%.2fmmHg",
+        bmeReadings.pressure/133.3224f
+    );
+    writeText(displayBuffer, 3, 0, line);
+
+    snprintf(
+        line,
+        sizeof(line),
+        "PM1  :%.1f",
+        bmvReadings.pm1
+    );
+    writeText(displayBuffer, 5, 0, line);
+
+    snprintf(
+        line,
+        sizeof(line),
+        "PM2.5:%.1f",
+        bmvReadings.pm2_5
+    );
+    writeText(displayBuffer, 6, 0, line);
+
+    snprintf(
+        line,
+        sizeof(line),
+        "PM10 :%.1f",
+        bmvReadings.pm10
+    );
+    writeText(displayBuffer, 7, 0, line);
+
+    for (uint8_t page = 0; page < 8; page++) {
+        sendCommand(0xB0 | page);
+        sendCommand(0x00);
+        sendCommand(0x10);
+
+        sendData(
+            &displayBuffer[page * 128],
+            128
+        );
+    }
 }

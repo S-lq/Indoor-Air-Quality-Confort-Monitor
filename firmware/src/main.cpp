@@ -20,6 +20,11 @@ BME690 bme690;
 BMV080 bmv080;
 
 static void sensorTask(void* parameter){
+    vTaskDelay(pdMS_TO_TICKS(2000));
+
+    printf("\n\n===== NEW FIRMWARE STARTED =====\n");
+    printf("sensorTask entered\n");
+
     //initializations
     LED_init();
     //fanInit();
@@ -98,11 +103,11 @@ static void sensorTask(void* parameter){
             printf("Fan Speed: High\n");
         }
         else if (bmeReadings.temperature > 28){
-            setFanSpeed(50); 
+            setFanSpeed(75); 
             printf("Fan Speed: Medium\n");
         }
         else if (bmeReadings.temperature > 23){
-            setFanSpeed(20);
+            setFanSpeed(50);
             printf("Fan Speed: Low\n");
         }
         else {
@@ -112,7 +117,10 @@ static void sensorTask(void* parameter){
 
 
         // Relay Sensor Data to [External Display]
-        // Update_Display_Readings(I2C_ADDR);
+        displayShowReadings(
+            bmeReadings,
+            bmvReadings
+        );
 
         vTaskDelay(pdMS_TO_TICKS(500)); //0.5 sec delay
     }

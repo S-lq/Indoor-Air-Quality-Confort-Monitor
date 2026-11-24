@@ -16,15 +16,15 @@
 #define FAN_PWM_PIN GPIO_NUM_2
 
 //Address Definitions
-#define LCD__ADDR 0x3C
+#define OLED__ADDR 0x3C
 #define BME690_ADDR 0x76
 
 //Color Code Definitions
-#define RED_CODE 255, 0, 0
-#define YELLOW_CODE 255, 255, 0
-#define GREEN_CODE 0, 255, 0
-#define ORANGE_CODE 255, 165, 0
-#define PURPLE_CODE 255, 0, 255
+#define RED_CODE 100, 0, 0
+#define YELLOW_CODE 100, 100, 0
+#define GREEN_CODE 0, 100, 0
+#define ORANGE_CODE 100, 50, 0
+#define PURPLE_CODE 100, 0, 100
 #define DEEP_PURPLE_CODE 255, 0, 255
 
 //extern for i2c
