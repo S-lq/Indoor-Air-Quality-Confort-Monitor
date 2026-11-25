@@ -56,13 +56,13 @@ static void updateAirQuality(float pm25)
      */
 
     if (airState == AIR_GOOD) {
-        if (filteredPM25 > 9.5f) {
+        if (filteredPM25 > 9.0f) {
             newState = AIR_MODERATE;
         }
     } else if (airState == AIR_MODERATE) {
         if (filteredPM25 < 8.5f) {
             newState = AIR_GOOD;
-        } else if (filteredPM25 > 36.0f) {
+        } else if (filteredPM25 > 35.4f) {
             newState = AIR_POOR;
         }
     } else if (airState == AIR_POOR) {
@@ -92,6 +92,9 @@ static void updateAirQuality(float pm25)
             LED_setColor(YELLOW_CODE);
 
             g_fan_speed_percent = 50;
+            // Startup boost
+            setFanSpeed(100);
+            vTaskDelay(pdMS_TO_TICKS(300));
             setFanSpeed(50);
 
             printf("Air quality: MODERATE | Fan speed: 50%%\n");
