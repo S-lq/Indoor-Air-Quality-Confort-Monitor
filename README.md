@@ -8,10 +8,10 @@ This project uses an ESP32-S3 in addition to peripheral sensors to monitor indoo
 
 ## Planned Features
 
-- Air Quality Measurement via BMV080 (Communiation via I2C)
-- Temperature Measurement via BME690 (Communication via SPI)
+- Air Quality Measurement via BMV080 (Communiation via SPI)
+- Temperature Measurement via BME690 (Communication via I2C)
 - Readings Displayed on OLED screen (Communication via I2C)
-- Board LED for quick checking of environmental conditions
+- Onboard LED for quick visual check of environmental conditions
 - Dynamic Fan with speed dependent on environmental conditions (PWM transistor driven)
 
 ## Hardware Components
@@ -19,7 +19,7 @@ This project uses an ESP32-S3 in addition to peripheral sensors to monitor indoo
 Polverine Sensor Board containing:
 - ESP32-S3Mini
 - Bosch BMV080 Particulate Matter Sensor
-- Bosch BME690 Temperature Sensor
+- Bosch BME690 Environmental Sensor (temperature, humidity, pressure, gas)
 
 Other External Components: 
 - SSD1306 128×64 I²C OLED Screen
