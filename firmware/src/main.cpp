@@ -1,8 +1,7 @@
-//Include Headers + ext Libraries
 #include "BME690Sensor.h"
 #include "BMV080Sensor.h"
 #include "ExternalDisplay.h"
-#include "misc.h" //Contains Pin Defns so they dont have to be declared here since they are unchangable by software
+#include "misc.h"
 #include "SensorData.h"
 
 #include <stdio.h>
@@ -10,119 +9,194 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "driver/i2c_master.h"
-#include "driver/gpio.h"
-#include "esp_timer.h"
 
-//Local Class/Var declarations
 SensorData readings;
 BME690 bme690;
 BMV080 bmv080;
 
-static void sensorTask(void* parameter){
+// Defined in ExternalDisplay.cpp
+extern volatile int g_fan_speed_percent;
+
+enum AirQualityState {
+    AIR_GOOD,
+    AIR_MODERATE,
+    AIR_POOR
+};
+
+static AirQualityState airState = AIR_GOOD;
+static float filteredPM25 = 0.0f;
+static bool pmInitialized = false;
+
+static void updateAirQuality(float pm25)
+{
+    if (pm25 < 0.0f) {
+        return;
+    }
+
+    // Smooth the PM2.5 value.
+    if (!pmInitialized) {
+        filteredPM25 = pm25;
+        pmInitialized = true;
+    } else {
+        filteredPM25 =
+            (0.20f * pm25) +
+            (0.80f * filteredPM25);
+    }
+
+    AirQualityState newState = airState;
+
+    /*
+     * 2024 PM2.5 categories:
+     *
+     * Good:     0.0 - 9.0
+     * Moderate: 9.1 - 35.4
+     * Poor:     above 35.4
+     *
+     * Hysteresis prevents frequent fan switching.
+     */
+
+    if (airState == AIR_GOOD) {
+        if (filteredPM25 > 9.5f) {
+            newState = AIR_MODERATE;
+        }
+    } else if (airState == AIR_MODERATE) {
+        if (filteredPM25 < 8.5f) {
+            newState = AIR_GOOD;
+        } else if (filteredPM25 > 36.0f) {
+            newState = AIR_POOR;
+        }
+    } else if (airState == AIR_POOR) {
+        if (filteredPM25 < 34.0f) {
+            newState = AIR_MODERATE;
+        }
+    }
+
+    // Do not update fan or LED unnecessarily.
+    if (newState == airState) {
+        return;
+    }
+
+    airState = newState;
+
+    switch (airState) {
+        case AIR_GOOD:
+            LED_setColor(GREEN_CODE);
+
+            g_fan_speed_percent = 0;
+            setFanSpeed(0);
+
+            printf("Air quality: GOOD | Fan speed: 0%%\n");
+            break;
+
+        case AIR_MODERATE:
+            LED_setColor(YELLOW_CODE);
+
+            g_fan_speed_percent = 50;
+            setFanSpeed(50);
+
+            printf("Air quality: MODERATE | Fan speed: 50%%\n");
+            break;
+
+        case AIR_POOR:
+            LED_setColor(RED_CODE);
+
+            g_fan_speed_percent = 100;
+            setFanSpeed(100);
+
+            printf("Air quality: POOR | Fan speed: 100%%\n");
+            break;
+    }
+}
+
+static void sensorTask(void* parameter)
+{
+    (void)parameter;
+
     vTaskDelay(pdMS_TO_TICKS(2000));
 
-    printf("\n\n===== NEW FIRMWARE STARTED =====\n");
-    printf("sensorTask entered\n");
+    printf("\n");
+    printf("====================================\n");
+    printf(" POLVERINE AIR QUALITY MONITOR\n");
+    printf("====================================\n");
 
-    //initializations
     LED_init();
-    //fanInit();
-    //displayInit();
-    
+
     SensorData bmeReadings{};
     SensorData bmvReadings{};
 
-    printf("Indoor Air Quality Monitor started!\n\n");
+    bool bmeOK = bme690.begin();
+    bool bmvOK = bmv080.begin();
 
-    if (!bme690.begin()) {printf("BME690 initialization failed\n");} 
-    else {printf("BME690 initialized\n");}
+    printf("BME690 initialization: %s\n",
+           bmeOK ? "SUCCESS" : "FAILED");
 
-    if (!bmv080.begin()) {printf("BMV080 initialization failed\n");}
-    else {printf("BMV080 initialized\n");}
-
-
-    printf("About to initialize OLED...\n");
-
+    printf("BMV080 initialization: %s\n",
+           bmvOK ? "SUCCESS" : "FAILED");
 
     if (!displayInit()) {
         printf("OLED initialization failed\n");
     } else {
-        printf("OLED initialized\n");
-        displayTest();
+        printf("OLED initialized successfully\n");
+        displayClear();
     }
-    
-    printf("Finished OLED initialization...\n");
-    while(true){
 
-        //bme690.update();
-        //bme690.getData(bmeReadings);
-        //bmv080.update();
-        //bmv080.getData(bmvReadings);
+    // Safe startup condition.
+    g_fan_speed_percent = 0;
+    setFanSpeed(0);
+    LED_setColor(GREEN_CODE);
 
-        //debug
-        printf("ESP32 is running.\n");
-        if (bme690.update() && bme690.getData(bmeReadings)) {
-            printf("\n**BME690 data updated**\n\n");
-            printf("Temperature:  %.2f C\n", bmeReadings.temperature);
-            printf("Humidity:     %.2f%%\n", bmeReadings.humidity);
-            printf("Pressure:     %.2f mmHg\n", bmeReadings.pressure/133.3224f);
-            //printf("\nVOC:        %.2f\n", readings.voc); Not Coded (yet)
-        }
+    while (true) {
+        bool bmeUpdated = false;
+        bool bmvUpdated = false;
 
-        if (bmv080.update() && bmv080.getData(bmvReadings)) {
-             printf("\nBMV080 data updated\n");
-             printf("PM1:         %.2f ug/m^3\n", bmvReadings.pm1);
-             printf("PM2.5:       %.2f ug/m^3\n", bmvReadings.pm2_5);
-             printf("PM10:        %.2f ug/m^3\n", bmvReadings.pm10);
-        }
-        // Update onboard LED to reflect Air Quality Status
-        if (bmvReadings.pm2_5 > 250.4) { 
-            static bool switch_state = false;
-            switch(switch_state){
-                case false: 
-                    LED_setColor(PURPLE_CODE);
-                    switch_state = !switch_state;
-                    break;
-                default:
-                    LED_setColor(0, 0 , 0);
-                    switch_state = !switch_state;
-                    break;
+        if (bmeOK) {
+            bmeUpdated =
+                bme690.update() &&
+                bme690.getData(bmeReadings);
+
+            if (bmeUpdated) {
+                printf(
+                    "Temperature: %.2f C, "
+                    "Humidity: %.2f %%, "
+                    "Pressure: %.2f Pa\n",
+                    bmeReadings.temperature,
+                    bmeReadings.humidity,
+                    bmeReadings.pressure
+                );
             }
+        }
+
+        if (bmvOK) {
+            bmvUpdated =
+                bmv080.update() &&
+                bmv080.getData(bmvReadings);
+
+            if (bmvUpdated) {
+                updateAirQuality(bmvReadings.pm2_5);             
+
+                printf(
+                    "PM1.0: %.2f, "
+                    "PM2.5: %.2f, "
+                    "PM10: %.2f ug/m3\n",
+                    bmvReadings.pm1,
+                    bmvReadings.pm2_5,
+                    bmvReadings.pm10
+                );
+
+                printf(
+                    "Current fan speed: %d%%\n",
+                    (int)g_fan_speed_percent
+                );
             }
-        else if(bmvReadings.pm2_5 > 150.4) {LED_setColor(PURPLE_CODE);}
-        else if(bmvReadings.pm2_5 > 55.4) {LED_setColor(RED_CODE);}
-        else if (bmvReadings.pm2_5 > 35.4) {LED_setColor(ORANGE_CODE);}
-        else if (bmvReadings.pm2_5 > 12) {LED_setColor(YELLOW_CODE);}
-        else {LED_setColor(GREEN_CODE);}
-
-        // Update [Fan] Speed
-
-        if (bmeReadings.temperature > 32){
-            setFanSpeed(100); 
-            printf("Fan Speed: High\n");
-        }
-        else if (bmeReadings.temperature > 28){
-            setFanSpeed(75); 
-            printf("Fan Speed: Medium\n");
-        }
-        else if (bmeReadings.temperature > 23){
-            setFanSpeed(50);
-            printf("Fan Speed: Low\n");
-        }
-        else {
-            setFanSpeed(0); 
-            printf("Fan Speed: off\n");
         }
 
-
-        // Relay Sensor Data to [External Display]
+        // Update OLED once every second.
         displayShowReadings(
             bmeReadings,
             bmvReadings
         );
 
-        vTaskDelay(pdMS_TO_TICKS(500)); //0.5 sec delay
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
 
