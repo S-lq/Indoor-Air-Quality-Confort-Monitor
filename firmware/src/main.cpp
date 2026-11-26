@@ -3,6 +3,7 @@
 #include "ExternalDisplay.h"
 #include "misc.h"
 #include "SensorData.h"
+#include "AirQuality.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -11,6 +12,10 @@ SensorData readings;
 BME690 bme690;
 BMV080 bmv080;
 
+static void sensorTask(void* parameter){
+    SensorData bmeReadings{};
+    SensorData bmvReadings{};
+    AirQuality airQuality = AirQuality::Good;
 // Defined in ExternalDisplay.cpp
 extern volatile int g_fan_speed_percent;
 
@@ -56,6 +61,15 @@ static void updateAirQuality(float pm25)
         if (filteredPM25 > 9.0f) {
             newState = AIR_MODERATE;
         }
+
+        if (bmv080.update() && bmv080.getData(bmvReadings)) {
+             printf("\nBMV080 data updated\n");
+             printf("PM1:         %.2f ug/m^3\n", bmvReadings.pm1);
+             printf("PM2.5:       %.2f ug/m^3\n", bmvReadings.pm2_5);
+             printf("PM10:        %.2f ug/m^3\n", bmvReadings.pm10);
+
+             airQuality = classifyPM25(bmvReadings.pm2_5, airQuality);
+             printf("Air quality: %s (fan %d%%)\n", airQualityName(airQuality), fanDutyPercent(airQuality));
     } else if (airState == AIR_MODERATE) {
         if (filteredPM25 < 8.5f) {
             newState = AIR_GOOD;
