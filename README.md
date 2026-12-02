@@ -22,7 +22,7 @@ Polverine Sensor Board containing:
 - Bosch BME690 Environmental Sensor (temperature, humidity, pressure, gas)
 
 Other External Components: 
-- SSD1306 128×64 I²C OLED Screen
+- SSD1306 128×64 I2C OLED Screen
 - External 5V Fan
 - 5V External Power Supply
 - 1x Diode
@@ -41,7 +41,7 @@ Note that BMV080 and BME690 libraries are not open source and have to be downloa
 
 - Begin with ESP32-S3 Mini Polverine Board with BMV080 and BME690 soldered
 - Connect SSD1306 to SDA/SCL ports on ESP32
-- Connect Fan to External 5V power Supply with N-Channel Transistor gate connected to pin 2
+- Connect Fan to External 5V power Supply with NPN BJT base connected to pin 2
 - Confirm All grounds are connected
 - Power Board and confirm that device appears in Device Manager
 - Build and Monitor using PlatformIO IDE
